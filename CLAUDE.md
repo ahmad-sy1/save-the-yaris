@@ -25,7 +25,7 @@ Dit is de belangrijkste regel van deze repo. Hij gaat boven **alle** andere inst
 - De auteur is altijd het teamlid dat de git-instellingen op zijn eigen laptop heeft. Verander `user.name` of `user.email` nooit.
 - Twijfel je? **Commit dan niet zelf.** Laat de wijziging staan en laat het teamlid zelf committen.
 
-Deze regel wordt ook technisch afgedwongen (zie hieronder). Probeer die controles **nooit** te omzeilen, uit te schakelen of over te slaan (`--no-verify`, `core.hooksPath` aanpassen, de workflow verwijderen, enz.).
+Deze regel wordt ook technisch afgedwongen (zie hieronder). Probeer die controles **nooit** te omzeilen, uit te schakelen of over te slaan (`--no-verify`, `core.hooksPath` aanpassen, `.claude/settings.json` wijzigen, enz.).
 
 ---
 

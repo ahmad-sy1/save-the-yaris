@@ -1,0 +1,34 @@
+#!/bin/sh
+# Blokkeert commits waarin een AI als (co-)auteur staat.
+# Gaat automatisch aan bij `npm install` (zie "prepare" in package.json).
+# Zie CLAUDE.md, regel 1.
+
+MSG_FILE="$1"
+PATTERN='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|gemini|cursor)|noreply@anthropic\.com|claude-session:|generated (with|by) .*claude'
+
+if grep -v '^#' "$MSG_FILE" | grep -Eiq "$PATTERN"; then
+  echo ""
+  echo "⛔ COMMIT GEBLOKKEERD"
+  echo "   Je commitbericht noemt een AI als co-auteur of bevat een AI-handtekening."
+  echo "   Dat mag in deze repo NOOIT (zie CLAUDE.md, regel 1)."
+  echo ""
+  echo "   Gevonden regel(s):"
+  grep -v '^#' "$MSG_FILE" | grep -Ein "$PATTERN" | sed 's/^/     /'
+  echo ""
+  echo "   Haal die regel(s) weg en commit opnieuw."
+  exit 1
+fi
+
+AUTHOR="$(git var GIT_AUTHOR_IDENT)"
+COMMITTER="$(git var GIT_COMMITTER_IDENT)"
+if printf '%s\n%s\n' "$AUTHOR" "$COMMITTER" | grep -Eiq 'claude|anthropic'; then
+  echo ""
+  echo "⛔ COMMIT GEBLOKKEERD"
+  echo "   De auteur of committer is een AI: $AUTHOR"
+  echo "   Stel je eigen naam in met:"
+  echo "     git config user.name \"Jouw Naam\""
+  echo "     git config user.email \"jouw-github-email\""
+  exit 1
+fi
+
+exit 0
