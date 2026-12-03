@@ -1,0 +1,46 @@
+name: Geen AI-attributie
+
+# Controleert bij elke push en Pull Request of er ergens een AI als
+# (co-)auteur in de commits of in de PR-tekst staat. Zie CLAUDE.md, regel 1.
+
+on:
+  push:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Commits controleren
+        run: |
+          PATTERN='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|gemini|cursor)|noreply@anthropic\.com|claude-session:|generated (with|by) .*claude'
+          FOUT=0
+
+          if git log --format='%h %s%n%b' HEAD | grep -Ei "$PATTERN"; then
+            echo "::error::Er staat een AI-handtekening in een commitbericht (zie hierboven)."
+            FOUT=1
+          fi
+
+          if git log --format='%h auteur: %an <%ae> | committer: %cn <%ce>' HEAD | grep -Ei 'claude|anthropic'; then
+            echo "::error::Er staat een AI als auteur of committer in een commit (zie hierboven)."
+            FOUT=1
+          fi
+
+          exit $FOUT
+
+      - name: Pull Request-tekst controleren
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          PATTERN='co-authored-by:.*(claude|anthropic|openai|chatgpt|copilot|gemini|cursor)|noreply@anthropic\.com|claude-session:|generated (with|by) .*claude'
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Ei "$PATTERN"; then
+            echo "::error::De titel of beschrijving van de Pull Request bevat een AI-handtekening. Haal die weg."
+            exit 1
+          fi
