@@ -87,3 +87,21 @@ git push -u origin feature/vuist-spreuk
 ### Commit-berichten
 
 Kort en in het Nederlands, wat je gedaan hebt: `Duif-vijand toegevoegd`, `Combo-multiplier gefixt`.
+
+## ⛔ Geen AI als (co-)auteur
+
+Gebruik je een AI-tool (Claude Code, Copilot, ChatGPT, …)? Prima, maar **de commits zijn van jou**. Er mag nooit een AI als auteur, co-auteur of handtekening in een commit of Pull Request staan. Zie ook `CLAUDE.md`, regel 1.
+
+Dit wordt automatisch gecontroleerd:
+
+| Laag | Wat | Waar |
+|---|---|---|
+| 1 | Regels voor AI-assistenten | `CLAUDE.md` |
+| 2 | Claude Code zet geen Co-Authored-By-regel meer | `.claude/settings.json` |
+| 3 | Git-hook weigert de commit op je eigen laptop | `.githooks/commit-msg` (gaat aan bij `npm install`) |
+| 4 | GitHub-check wordt rood bij elke push of PR met AI-attributie | `.github/workflows/geen-ai-attributie.yml` |
+| 5 | `main` alleen via een Pull Request met groene check | Ruleset in de GitHub-instellingen |
+
+**Krijg je "⛔ COMMIT GEBLOKKEERD"?** Haal de genoemde regel (bv. `Co-Authored-By: …`) uit je commitbericht en commit opnieuw. Staat er dat de auteur een AI is, stel dan je eigen naam in met `git config user.name` en `git config user.email`.
+
+Omzeil de controles **nooit** (geen `--no-verify`, `core.hooksPath` niet aanpassen, de workflow niet verwijderen).
