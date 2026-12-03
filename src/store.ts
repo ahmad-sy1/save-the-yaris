@@ -11,6 +11,8 @@ type GameState = {
   dents: number;
   combo: number;
   startedAt: number | null;
+  // Moment van game over, zodat de tijd daarna stilstaat
+  endedAt: number | null;
   // Laatste spreuk: Spells.tsx kijkt hiernaar om effecten te tonen
   lastSpell: { type: SpellType; x: number; z: number; at: number } | null;
 
@@ -20,25 +22,36 @@ type GameState = {
   // Alle invoer (toetsenbord, muis, gebaren, gamepad) roept ALLEEN deze functie aan
   castSpell: (type: SpellType, x: number, z: number) => void;
   reset: () => void;
+  // Verstreken speeltijd in hele seconden (0 als het spel nog niet begonnen is)
+  getElapsedSeconds: () => number;
 };
 
-export const useGameStore = create<GameState>((set, get) => ({
-  status: "start",
+// Beginwaarden van een nieuw potje. startGame() en reset() gebruiken dit allebei.
+const freshState = {
   score: 0,
   dents: 0,
   combo: 1,
   startedAt: null,
+  endedAt: null,
   lastSpell: null,
+};
 
-  startGame: () =>
-    set({ status: "playing", score: 0, dents: 0, combo: 1, startedAt: performance.now(), lastSpell: null }),
+export const useGameStore = create<GameState>((set, get) => ({
+  status: "start",
+  ...freshState,
 
-  addScore: (points) => set((s) => ({ score: s.score + points * s.combo })),
+  startGame: () => set({ ...freshState, status: "playing", startedAt: performance.now() }),
+
+  addScore: (points) => {
+    if (get().status !== "playing") return;
+    set((s) => ({ score: s.score + points * s.combo }));
+  },
 
   addDent: () => {
+    if (get().status !== "playing") return;
     const dents = get().dents + 1;
     set({ dents, combo: 1 });
-    if (dents >= MAX_DENTS) set({ status: "gameover" });
+    if (dents >= MAX_DENTS) set({ status: "gameover", endedAt: performance.now() });
   },
 
   castSpell: (type, x, z) => {
@@ -46,5 +59,12 @@ export const useGameStore = create<GameState>((set, get) => ({
     set({ lastSpell: { type, x, z, at: performance.now() } });
   },
 
-  reset: () => set({ status: "start", score: 0, dents: 0, combo: 1, startedAt: null, lastSpell: null }),
+  reset: () => set({ ...freshState, status: "start" }),
+
+  getElapsedSeconds: () => {
+    const { startedAt, endedAt } = get();
+    if (startedAt === null) return 0;
+    const end = endedAt ?? performance.now();
+    return Math.floor((end - startedAt) / 1000);
+  },
 }));
