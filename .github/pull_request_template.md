@@ -13,6 +13,7 @@
 - [ ] Game nog speelbaar met toetsenbord + muis
 - [ ] Voldoet aan de huisregels
 - [ ] Documentatie bijgewerkt (indien nodig)
+- [ ] Geen AI als auteur of co-auteur in de commits (check het tabblad *Commits*)
 
 ## Hoe test je dit?
 
