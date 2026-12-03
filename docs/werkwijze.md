@@ -81,6 +81,7 @@ git push -u origin feature/vuist-spreuk
 ### Pull Requests
 
 - Link naar de Trello-kaart in de beschrijving
+- GitHub draait automatisch **Lint en build** (`.github/workflows/ci.yml`). Pas mergen als die groen ✅ is. Rood ❌? Klik op *Details*, of draai `npm run lint` en `npm run build` op je laptop en los de fouten op.
 - Iemand anders reviewt en test, daarna mergen
 - Na het mergen: Trello-kaart naar **Done**, branch verwijderen
 
