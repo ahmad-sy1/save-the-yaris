@@ -23,6 +23,7 @@
 | `dents` | number | Deuken (0–3), bij 3 is het game over |
 | `combo` | number | Multiplier voor snelle hits |
 | `startedAt` | number | Starttijd, voor moeilijkheid en timer |
+| `endedAt` | number | Moment van game over, daarna staat de tijd stil |
 | `lastSpell` | object | Laatste spreuk, `Spells.tsx` reageert hierop |
 
 | Actie | Wat |
@@ -32,6 +33,9 @@
 | `addDent()` | Deuk erbij, game over bij 3 |
 | `castSpell(type, x, z)` | Spreuk uitvoeren op een plek in de arena |
 | `reset()` | Terug naar startscherm |
+| `getElapsedSeconds()` | Verstreken speeltijd in hele seconden |
+
+`addScore`, `addDent` en `castSpell` doen alleen iets als `status` `"playing"` is.
 
 ## Componenten
 
