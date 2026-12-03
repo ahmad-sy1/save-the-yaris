@@ -1,0 +1,42 @@
+# Controleert bij elke Pull Request en elke push naar main of de code klopt.
+# Rood kruisje op GitHub? Draai dezelfde stappen op je laptop:
+#   npm run lint
+#   npm run build
+name: Lint en build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Een nieuwe push stopt de vorige run op dezelfde branch
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint en build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: Node.js installeren
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Packages installeren
+        run: npm ci
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Build (TypeScript + Vite)
+        run: npm run build
