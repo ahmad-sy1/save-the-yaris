@@ -53,4 +53,6 @@ Open dag-game (MBO4 Software Development, ROC Nijmegen). De Toyota Yaris staat m
 - Bij het vervangen van code gebruik je het formaat: `Vervang: {oude code} Met deze code: {nieuwe code}`
 - Houd oplossingen simpel en haalbaar voor MBO4-studenten.
 - Werk nooit direct op `main`: gebruik een branch (`feature/…`, `fix/…`) en een Pull Request.
+- Na het openen van een Pull Request met code draai je `/review-pr <nummer>`. Die plaatst een review met bewezen bevindingen op de Pull Request. Vertel het teamlid in het Nederlands wat eruit kwam en los alleen op wat het teamlid kiest.
+- Merge nooit zelf en keur nooit zelf een Pull Request goed: dat doet een teamgenoot.
 - Zie REGEL 1 bij elke commit en elke Pull Request.
