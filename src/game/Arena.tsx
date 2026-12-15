@@ -6,13 +6,17 @@ import ModelFout from "./ModelFout";
 // Arena: parkeerplaats met gras eromheen, vrolijk licht en een paar geparkeerde auto's.
 // Decoratie: Car Kit van Kenney (CC0), zie docs/credits.md.
 
+// De modellen die in public/models/ staan. Een tikfout geeft zo meteen een TypeScript-fout.
+// Nieuw model toegevoegd? Zet de naam (zonder .glb) hier ook bij.
+type DecoNaam = "van" | "taxi" | "suv" | "box";
+
 // Eén decoratie-model. Iedere keer een eigen kopie, zodat je hetzelfde model vaker kunt neerzetten.
 function Deco({
   naam,
   position,
   rotatie = 0,
 }: {
-  naam: string;
+  naam: DecoNaam;
   position: [number, number, number];
   rotatie?: number;
 }) {
@@ -34,7 +38,7 @@ function Deco({
 
 // Waar staat wat? Pas hier aan om decoratie te verplaatsen.
 // rotatie is in radialen: Math.PI = halve draai, Math.PI / 2 = kwartslag.
-const DECORATIE: { naam: string; position: [number, number, number]; rotatie?: number }[] = [
+const DECORATIE: { naam: DecoNaam; position: [number, number, number]; rotatie?: number }[] = [
   // Geen rode auto's: alleen de Yaris is rood.
   { naam: "van", position: [-4, 0, -8], rotatie: Math.PI },
   { naam: "taxi", position: [4, 0, -8], rotatie: Math.PI },
