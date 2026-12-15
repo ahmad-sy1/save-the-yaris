@@ -25,6 +25,7 @@
 | `startedAt` | number | Starttijd, voor moeilijkheid en timer |
 | `endedAt` | number | Moment van game over, daarna staat de tijd stil |
 | `lastSpell` | object | Laatste spreuk, `Spells.tsx` reageert hierop |
+| `enemies` | `{ id, x, z }[]` | Vijanden in de arena, met hun **start**plek. Waar een vijand nu is, houdt `Enemy.tsx` zelf bij |
 
 | Actie | Wat |
 |---|---|
@@ -34,8 +35,10 @@
 | `castSpell(type, x, z)` | Spreuk uitvoeren op een plek in de arena |
 | `reset()` | Terug naar startscherm |
 | `getElapsedSeconds()` | Verstreken speeltijd in hele seconden |
+| `spawnEnemy(x, z)` | Nieuwe vijand op plek (x, z), aangeroepen door `Spawner.tsx` |
+| `removeEnemy(id)` | Vijand weg (geraakt of tegen de Yaris gebotst) |
 
-`addScore`, `addDent` en `castSpell` doen alleen iets als `status` `"playing"` is.
+`addScore`, `addDent`, `castSpell` en `spawnEnemy` doen alleen iets als `status` `"playing"` is. `startGame()` en `reset()` maken de arena leeg.
 
 ## Componenten
 
