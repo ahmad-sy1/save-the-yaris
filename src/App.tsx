@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import Arena from "./game/Arena";
-import Yaris from "./game/Yaris";
+import Yaris, { YarisReserve } from "./game/Yaris";
+import ModelFout from "./game/ModelFout";
 import HUD from "./ui/HUD";
 
 export default function App() {
@@ -11,10 +12,13 @@ export default function App() {
       <Canvas shadows camera={{ position: [0, 14, 12], fov: 50 }}>
         <color attach="background" args={["#87ceeb"]} />
         <Arena />
+        {/* ModelFout: lukt het laden niet, dan een rood blok i.p.v. een crash */}
         {/* Suspense: wacht tot het .glb-model geladen is */}
-        <Suspense fallback={null}>
-          <Yaris />
-        </Suspense>
+        <ModelFout fallback={<YarisReserve />}>
+          <Suspense fallback={null}>
+            <Yaris />
+          </Suspense>
+        </ModelFout>
         {/* Hier komen later: <Spawner />, <Spells /> */}
       </Canvas>
       <HUD />

@@ -10,7 +10,7 @@ const MODEL_URL = "/models/yaris.glb";
 
 // Het model kleurt met vakjes uit Textures/colormap.png (8 vakjes breed, 4 hoog).
 // De carrosserie gebruikt het groene vakje; we schuiven hem 3 vakjes naar rechts: rood.
-const GROEN_U = [0.375, 0.5]; // kolommen 4-5 van links (groen)
+const GROEN_U = [0.375, 0.5]; // 4e vakje van links (groen)
 const RIJ_V = [0.25, 0.5]; // tweede rij van boven
 const NAAR_ROOD = 0.375; // 3 vakjes van 1/8 naar rechts
 
@@ -49,6 +49,7 @@ export default function Yaris() {
   const dents = useGameStore((s) => s.dents);
   const prevDents = useRef(dents);
   const flashTimer = useRef(0);
+  const flashAan = useRef(false);
   const shakeTimer = useRef(0);
 
   useEffect(() => {
@@ -75,9 +76,11 @@ export default function Yaris() {
       ref.current.rotation.x = 0;
     }
 
-    // Rode flits bij deuk
+    // Rode flits bij deuk: materialen alleen aanpassen als de flits aan- of uitgaat
     if (flashTimer.current > 0) flashTimer.current -= delta;
     const flash = flashTimer.current > 0;
+    if (flash === flashAan.current) return;
+    flashAan.current = flash;
     ref.current.traverse((obj) => {
       const mesh = obj as Mesh;
       if (!mesh.isMesh) return;
@@ -91,6 +94,16 @@ export default function Yaris() {
     <group ref={ref}>
       <primitive object={model} />
     </group>
+  );
+}
+
+// Reserve-Yaris: simpel rood blok, voor als het .glb-model niet laadt (zie ModelFout).
+export function YarisReserve() {
+  return (
+    <mesh position={[0, 0.5, 0]} castShadow>
+      <boxGeometry args={[1.5, 0.9, 2.8]} />
+      <meshStandardMaterial color="#d62828" />
+    </mesh>
   );
 }
 
