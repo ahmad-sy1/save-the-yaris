@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import Arena from "./game/Arena";
 import Yaris from "./game/Yaris";
@@ -10,7 +11,10 @@ export default function App() {
       <Canvas shadows camera={{ position: [0, 14, 12], fov: 50 }}>
         <color attach="background" args={["#87ceeb"]} />
         <Arena />
-        <Yaris />
+        {/* Suspense: wacht tot het .glb-model geladen is */}
+        <Suspense fallback={null}>
+          <Yaris />
+        </Suspense>
         {/* Hier komen later: <Spawner />, <Spells /> */}
       </Canvas>
       <HUD />

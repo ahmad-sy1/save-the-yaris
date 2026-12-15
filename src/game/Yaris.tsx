@@ -1,19 +1,49 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import { useGameStore } from "../store";
-import type { Group, MeshStandardMaterial } from "three";
+import type { Group, Mesh, MeshStandardMaterial } from "three";
 
-// Schattig autootje van simpele three.js-vormen.
-// Vervang later door een .glb-model uit public/models/.
+// De Yaris: low-poly .glb-model uit public/models/.
+// Model: "hatchback-sports" uit de Car Kit van Kenney (CC0, www.kenney.nl).
+const MODEL_URL = "/models/yaris.glb";
 
-// Kleur van de carrosserie. Pas hem alleen hier aan.
-const BODY_COLOR = "#d62828";
+// Het model kleurt met vakjes uit Textures/colormap.png (8 vakjes breed, 4 hoog).
+// De carrosserie gebruikt het groene vakje; we schuiven hem 3 vakjes naar rechts: rood.
+const GROEN_U = [0.375, 0.5]; // kolommen 4-5 van links (groen)
+const RIJ_V = [0.25, 0.5]; // tweede rij van boven
+const NAAR_ROOD = 0.375; // 3 vakjes van 1/8 naar rechts
+
+function maakRood(mesh: Mesh) {
+  mesh.geometry = mesh.geometry.clone();
+  const uv = mesh.geometry.attributes.uv;
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i);
+    const v = uv.getY(i);
+    if (u >= GROEN_U[0] && u < GROEN_U[1] && v >= RIJ_V[0] && v < RIJ_V[1]) {
+      uv.setX(i, u + NAAR_ROOD);
+    }
+  }
+  uv.needsUpdate = true;
+}
 
 export default function Yaris() {
   const ref = useRef<Group>(null);
-  const bodyMatRef = useRef<MeshStandardMaterial>(null);
-  const leftLightRef = useRef<MeshStandardMaterial>(null);
-  const rightLightRef = useRef<MeshStandardMaterial>(null);
+  const { scene } = useGLTF(MODEL_URL);
+
+  // Eigen kopie van het model en de materialen,
+  // zodat de rode flits alleen deze Yaris kleurt.
+  const model = useMemo(() => {
+    const copy = scene.clone(true);
+    copy.traverse((obj) => {
+      const mesh = obj as Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = true;
+      if (mesh.name === "body") maakRood(mesh);
+      mesh.material = (mesh.material as MeshStandardMaterial).clone();
+    });
+    return copy;
+  }, [scene]);
 
   // Deuk-tracking
   const dents = useGameStore((s) => s.dents);
@@ -45,125 +75,24 @@ export default function Yaris() {
       ref.current.rotation.x = 0;
     }
 
-    // Koplampen zachte gloed-puls
-    const glow = 0.5 + Math.sin(clock.elapsedTime * 3) * 0.5;
-    if (leftLightRef.current) leftLightRef.current.emissiveIntensity = 0.3 + glow * 0.7;
-    if (rightLightRef.current) rightLightRef.current.emissiveIntensity = 0.3 + glow * 0.7;
-
     // Rode flits bij deuk
     if (flashTimer.current > 0) flashTimer.current -= delta;
-    if (bodyMatRef.current) {
-      if (flashTimer.current > 0) {
-        bodyMatRef.current.color.set("#ff0000");
-        bodyMatRef.current.emissive.set("#ff0000");
-        bodyMatRef.current.emissiveIntensity = 0.8;
-      } else {
-        bodyMatRef.current.color.set(BODY_COLOR);
-        bodyMatRef.current.emissive.set("#000000");
-        bodyMatRef.current.emissiveIntensity = 0;
-      }
-    }
+    const flash = flashTimer.current > 0;
+    ref.current.traverse((obj) => {
+      const mesh = obj as Mesh;
+      if (!mesh.isMesh) return;
+      const mat = mesh.material as MeshStandardMaterial;
+      mat.emissive.set(flash ? "#ff0000" : "#000000");
+      mat.emissiveIntensity = flash ? 0.8 : 0;
+    });
   });
 
   return (
     <group ref={ref}>
-      {/* Carrosserie */}
-      <mesh position={[0, 0.45, 0]} castShadow>
-        <boxGeometry args={[1.5, 0.55, 2.8]} />
-        <meshStandardMaterial ref={bodyMatRef} color={BODY_COLOR} roughness={0.3} metalness={0.2} />
-      </mesh>
-
-      {/* Dak (glas) */}
-      <mesh position={[0, 0.95, -0.1]} castShadow>
-        <boxGeometry args={[1.3, 0.45, 1.5]} />
-        <meshStandardMaterial color="#a8dadc" transparent opacity={0.6} roughness={0.1} />
-      </mesh>
-
-      {/* Dakrand */}
-      <mesh position={[0, 1.18, -0.1]}>
-        <boxGeometry args={[1.35, 0.06, 1.55]} />
-        <meshStandardMaterial color={BODY_COLOR} roughness={0.3} metalness={0.2} />
-      </mesh>
-
-      {/* Koplampen */}
-      <mesh position={[-0.5, 0.5, 1.42]}>
-        <sphereGeometry args={[0.15, 12, 12]} />
-        <meshStandardMaterial
-          ref={leftLightRef}
-          color="#ffffaa"
-          emissive="#ffffaa"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-      <mesh position={[0.5, 0.5, 1.42]}>
-        <sphereGeometry args={[0.15, 12, 12]} />
-        <meshStandardMaterial
-          ref={rightLightRef}
-          color="#ffffaa"
-          emissive="#ffffaa"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-
-      {/* Achterlichten */}
-      <mesh position={[-0.55, 0.5, -1.42]}>
-        <sphereGeometry args={[0.12, 8, 8]} />
-        <meshStandardMaterial color="#ff4444" emissive="#ff3333" emissiveIntensity={0.3} />
-      </mesh>
-      <mesh position={[0.55, 0.5, -1.42]}>
-        <sphereGeometry args={[0.12, 8, 8]} />
-        <meshStandardMaterial color="#ff4444" emissive="#ff3333" emissiveIntensity={0.3} />
-      </mesh>
-
-      {/* Ogen (schattig, op de voorruit) */}
-      <mesh position={[-0.3, 0.85, 0.65]}>
-        <sphereGeometry args={[0.12, 10, 10]} />
-        <meshStandardMaterial color="#ffffff" />
-      </mesh>
-      <mesh position={[0.3, 0.85, 0.65]}>
-        <sphereGeometry args={[0.12, 10, 10]} />
-        <meshStandardMaterial color="#ffffff" />
-      </mesh>
-      {/* Pupillen */}
-      <mesh position={[-0.3, 0.85, 0.77]}>
-        <sphereGeometry args={[0.06, 8, 8]} />
-        <meshStandardMaterial color="#222222" />
-      </mesh>
-      <mesh position={[0.3, 0.85, 0.77]}>
-        <sphereGeometry args={[0.06, 8, 8]} />
-        <meshStandardMaterial color="#222222" />
-      </mesh>
-
-      {/* Grille (mondje) */}
-      <mesh position={[0, 0.3, 1.41]}>
-        <boxGeometry args={[0.6, 0.12, 0.05]} />
-        <meshStandardMaterial color="#222222" />
-      </mesh>
-
-      {/* Wielen */}
-      {(
-        [
-          [-0.8, 0.22, 1],
-          [0.8, 0.22, 1],
-          [-0.8, 0.22, -1],
-          [0.8, 0.22, -1],
-        ] as [number, number, number][]
-      ).map((pos, i) => (
-        <group key={i} position={pos}>
-          <mesh rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.28, 0.28, 0.2, 16]} />
-            <meshStandardMaterial color="#333333" roughness={0.8} />
-          </mesh>
-          {/* Wieldop */}
-          <mesh
-            position={[i % 2 === 0 ? -0.11 : 0.11, 0, 0]}
-            rotation={[0, 0, Math.PI / 2]}
-          >
-            <cylinderGeometry args={[0.14, 0.14, 0.02, 8]} />
-            <meshStandardMaterial color="#aaaaaa" metalness={0.8} roughness={0.2} />
-          </mesh>
-        </group>
-      ))}
+      <primitive object={model} />
     </group>
   );
 }
+
+// Model alvast laden, zodat de Yaris er meteen staat.
+useGLTF.preload(MODEL_URL);
