@@ -6,7 +6,7 @@ Alle gebruikte modellen en geluiden met bron en licentie. Voeg een regel toe zod
 
 | Model | Bron | Licentie |
 |---|---|---|
-| | | |
+| Yaris (`public/models/yaris.glb` + `Textures/colormap.png`): "hatchback-sports" uit de Car Kit | [Kenney](https://kenney.nl/assets/car-kit) | CC0 |
 
 ## Geluiden
 

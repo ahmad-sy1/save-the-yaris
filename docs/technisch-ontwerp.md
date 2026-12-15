@@ -42,7 +42,8 @@
 | Bestand | Verantwoordelijkheid |
 |---|---|
 | `game/Arena.tsx` | Vloer, licht, decoratie |
-| `game/Yaris.tsx` | Yaris-model, idle-animatie, deuk-effect |
+| `game/Yaris.tsx` | Yaris-model (`public/models/yaris.glb`), idle-animatie, deuk-effect, reserve-blok (`YarisReserve`) |
+| `game/ModelFout.tsx` | Error boundary: laadt een 3D-model niet, dan een fallback in plaats van een wit scherm |
 | `game/Enemy.tsx` | Eén vijand: beweegt naar het midden, afstandscheck voor botsing |
 | `game/Spawner.tsx` | Maakt vijanden aan op een cirkel rond de arena |
 | `game/Spells.tsx` | Effecten en schade van spreuken |
