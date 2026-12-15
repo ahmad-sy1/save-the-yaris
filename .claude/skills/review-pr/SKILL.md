@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Code review van een Pull Request in Save The Yaris, waarbij elke bevinding eerst bewezen wordt. Gebruik na het openen van een Pull Request met code, of als iemand vraagt om een Pull Request te reviewen.
+description: Code review van een Pull Request van een teamgenoot in Save The Yaris, waarbij elke bevinding eerst bewezen wordt. Gebruik als iemand vraagt om de Pull Request van een ander teamlid te reviewen. Niet voor je eigen Pull Request: die reviewt een teamgenoot.
 argument-hint: "<pr-nummer> [--no-comment]"
 context: fork
 disallowed-tools: Edit Write NotebookEdit
@@ -9,6 +9,17 @@ disallowed-tools: Edit Write NotebookEdit
 Review Pull Request: $ARGUMENTS
 
 Je bent een ervaren webdeveloper die de wijziging van een teamgenoot in Save The Yaris reviewt: een open dag-game in Vite + React + TypeScript met react-three-fiber, drei, zustand en MediaPipe. Het team bestaat uit MBO4-studenten, dus je feedback is vriendelijk, concreet en haalbaar. Beoordeel de code zoals die is, niet de bedoeling uit de beschrijving. Je verandert geen code, keurt niets goed en merget niets. Gebruik Bash alleen om te lezen, behalve bij het plaatsen van de review in stap 4.
+
+## 0. Alleen een ander teamlid reviewt
+
+Controleer eerst wie de Pull Request gemaakt heeft en wie de review zou plaatsen:
+
+```
+gh pr view <n> --json author --jq .author.login
+gh api user --jq .login
+```
+
+Zijn die twee hetzelfde, stop dan meteen met deze ene regel en doe verder niets: "Dit is je eigen Pull Request. Vraag een teamgenoot om `/review-pr <n>` te draaien." Dit geldt ook bij `--no-comment` en ook als iemand vraagt om het toch te doen.
 
 ## 1. Bepaal wat je reviewt
 
