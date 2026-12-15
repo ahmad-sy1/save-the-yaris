@@ -5,6 +5,10 @@ import type { Group, MeshStandardMaterial } from "three";
 
 // Schattig autootje van simpele three.js-vormen.
 // Vervang later door een .glb-model uit public/models/.
+
+// Kleur van de carrosserie. Pas hem alleen hier aan.
+const BODY_COLOR = "#d62828";
+
 export default function Yaris() {
   const ref = useRef<Group>(null);
   const bodyMatRef = useRef<MeshStandardMaterial>(null);
@@ -14,16 +18,13 @@ export default function Yaris() {
   // Deuk-tracking
   const dents = useGameStore((s) => s.dents);
   const prevDents = useRef(dents);
-  const hitFlash = useRef(false);
+  const flashTimer = useRef(0);
   const shakeTimer = useRef(0);
 
   useEffect(() => {
     if (dents > prevDents.current) {
-      hitFlash.current = true;
+      flashTimer.current = 0.2;
       shakeTimer.current = 0.4;
-      setTimeout(() => {
-        hitFlash.current = false;
-      }, 200);
     }
     prevDents.current = dents;
   }, [dents]);
@@ -50,13 +51,14 @@ export default function Yaris() {
     if (rightLightRef.current) rightLightRef.current.emissiveIntensity = 0.3 + glow * 0.7;
 
     // Rode flits bij deuk
+    if (flashTimer.current > 0) flashTimer.current -= delta;
     if (bodyMatRef.current) {
-      if (hitFlash.current) {
+      if (flashTimer.current > 0) {
         bodyMatRef.current.color.set("#ff0000");
         bodyMatRef.current.emissive.set("#ff0000");
         bodyMatRef.current.emissiveIntensity = 0.8;
       } else {
-        bodyMatRef.current.color.set("#d62828");
+        bodyMatRef.current.color.set(BODY_COLOR);
         bodyMatRef.current.emissive.set("#000000");
         bodyMatRef.current.emissiveIntensity = 0;
       }
@@ -68,7 +70,7 @@ export default function Yaris() {
       {/* Carrosserie */}
       <mesh position={[0, 0.45, 0]} castShadow>
         <boxGeometry args={[1.5, 0.55, 2.8]} />
-        <meshStandardMaterial ref={bodyMatRef} color="#d62828" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial ref={bodyMatRef} color={BODY_COLOR} roughness={0.3} metalness={0.2} />
       </mesh>
 
       {/* Dak (glas) */}
@@ -80,7 +82,7 @@ export default function Yaris() {
       {/* Dakrand */}
       <mesh position={[0, 1.18, -0.1]}>
         <boxGeometry args={[1.35, 0.06, 1.55]} />
-        <meshStandardMaterial color="#d62828" roughness={0.3} metalness={0.2} />
+        <meshStandardMaterial color={BODY_COLOR} roughness={0.3} metalness={0.2} />
       </mesh>
 
       {/* Koplampen */}
