@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import Arena from "./game/Arena";
 import Yaris, { YarisReserve } from "./game/Yaris";
 import ModelFout from "./game/ModelFout";
+import Spawner from "./game/Spawner";
 import HUD from "./ui/HUD";
 
 export default function App() {
@@ -19,7 +20,8 @@ export default function App() {
             <Yaris />
           </Suspense>
         </ModelFout>
-        {/* Hier komen later: <Spawner />, <Spells /> */}
+        <Spawner />
+        {/* Hier komt later: <Spells /> */}
       </Canvas>
       <HUD />
     </>

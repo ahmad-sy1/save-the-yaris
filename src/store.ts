@@ -5,6 +5,10 @@ export type SpellType = "fist" | "shockwave" | "laser" | "turbo";
 
 export const MAX_DENTS = 3;
 
+// Een vijand zoals de Spawner hem aanmaakt: een uniek nummer en de plek waar hij begint.
+// De plek waar hij NU is, houdt Enemy.tsx zelf bij (anders zou de store elk frame veranderen).
+export type EnemyData = { id: number; x: number; z: number };
+
 type GameState = {
   status: GameStatus;
   score: number;
@@ -15,8 +19,14 @@ type GameState = {
   endedAt: number | null;
   // Laatste spreuk: Spells.tsx kijkt hiernaar om effecten te tonen
   lastSpell: { type: SpellType; x: number; z: number; at: number } | null;
+  // Vijanden die nu in de arena zijn
+  enemies: EnemyData[];
 
   startGame: () => void;
+  // Nieuwe vijand op plek (x, z). Alleen tijdens het spelen.
+  spawnEnemy: (x: number, z: number) => void;
+  // Vijand weg (geraakt door een spreuk of tegen de Yaris gebotst)
+  removeEnemy: (id: number) => void;
   addScore: (points: number) => void;
   addDent: () => void;
   // Alle invoer (toetsenbord, muis, gebaren, gamepad) roept ALLEEN deze functie aan
@@ -34,13 +44,24 @@ const freshState = {
   startedAt: null,
   endedAt: null,
   lastSpell: null,
+  enemies: [] as EnemyData[],
 };
+
+// Teller voor unieke vijand-nummers (ook over meerdere potjes heen uniek)
+let nextEnemyId = 1;
 
 export const useGameStore = create<GameState>((set, get) => ({
   status: "start",
   ...freshState,
 
   startGame: () => set({ ...freshState, status: "playing", startedAt: performance.now() }),
+
+  spawnEnemy: (x, z) => {
+    if (get().status !== "playing") return;
+    set((s) => ({ enemies: [...s.enemies, { id: nextEnemyId++, x, z }] }));
+  },
+
+  removeEnemy: (id) => set((s) => ({ enemies: s.enemies.filter((e) => e.id !== id) })),
 
   addScore: (points) => {
     if (get().status !== "playing") return;
